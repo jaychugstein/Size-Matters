@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 3,
+  "title": "Size Matters",
+  "description": "How good is your eye? Every thing is an exact number of lit pixels, and the one with the most is the biggest. Cut things exactly in half, pick the bigger of two, find the twins that are the same size, or take the 20-question test graded A+ to F. Stretch the giraffe explains it all.",
+  "author": "jaychugstein",
+  "version": "1.0.0",
+  "date": "2026-11-29",
+  "genre": "Puzzle",
+  "license": "MIT",
+  "sourceUrl": "https://github.com/jaychugstein/Size-Matters",
+  "binaries": [
+    {
+      "title": "Size Matters",
+      "filename": "SizeMatters.hex",
+      "device": "ArduboyFX",
+      "flashdata": "SizeMatters-fxdata.bin",
+      "flashsave": "SizeMatters-fxsave.bin",
+      "cartimage": "title.png",
+      "titleimage": "title.png"
+    }
+  ]
+}
