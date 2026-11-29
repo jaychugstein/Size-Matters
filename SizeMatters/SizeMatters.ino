@@ -53,6 +53,29 @@ char tb[24];                                               // text made up on th
 const char* P(const char* s) { strcpy_P(tb, s); return tb; }
 void textC(int16_t cx, int8_t y, const char* s, bool big, uint8_t sz = 1) { text(cx - textW(s, big, sz) / 2, y, s, big, sz); }
 const char* num(uint32_t n) { ultoa(n, tb, 10); return tb; }
+// the end screen's score: the big font a bit under twice the size (each column and row doubled, but the middle column and
+// rows 1 and 5 kept single: 9 x 12 for a digit)
+uint8_t scoreW(const char* s) { uint8_t w = 0; for (; *s; s++) { uint8_t g = glyphW(*s, true); if (g) w += g * 2 - (g & 1) + 2; } return w ? w - 2 : 0; }
+void scoreText(int16_t x, int8_t y, const char* s) {
+  for (; *s; s++) {
+    uint8_t w = glyphW(*s, true); if (!w) continue;
+    const uint8_t* g = BIGF + (*s - 32) * 6;
+    for (uint8_t cx = 0; cx < w; cx++) {
+      uint8_t cw = (w & 1) && cx == w / 2 ? 1 : 2, bits = pgm_read_byte(g + 1 + cx), yy = y;
+      for (uint8_t cy = 0; cy < 7; cy++) {
+        uint8_t ch = cy == 1 || cy == 5 ? 1 : 2;
+        if (bits >> cy & 1) ab.fillRect(x, yy, cw, ch, WHITE);
+        yy += ch;
+      }
+      x += cw;
+    }
+    x += 2;
+  }
+}
+// a button drawn round, like the real one: a white disc with its letter in black
+void button(int16_t x, int8_t y, char c) {
+  ab.fillRoundRect(x, y, 7, 7, 3, WHITE); char t[2] = { c, 0 }; text(x + 2, y + 1, t, false, 1, BLACK);
+}
 
 // ---------------------------------------------------------------- sounds
 // Size Matters' own sounds, built on a tape measure: the clicks of its lock, the tick of its marks, the zip of the tape
@@ -380,27 +403,34 @@ void over() {                                              // the end: the test'
   if (revealT < 255) revealT++;
   textC(64, 2, P(mode == M_TEST ? PSTR("TEST COMPLETE") : mode == M_CUT ? PSTR("ALL CUT") : mode == M_TWINS ? PSTR("OUT OF LIVES") : PSTR("STREAK OVER")), true);
   ab.drawFastHLine(2, 10, 124);
-  textC(64, 13, num(score), true, 2);
+  // spaced down the screen: the score, what it means, then the rank on its own white label (the test has one more line, so
+  // its rows sit a little closer)
+  bool t = mode == M_TEST; uint8_t y = 13, gap = t ? 2 : 4;
+  num(score); scoreText(64 - scoreW(tb) / 2, y, tb); y += 12 + gap;
   uint8_t r;
-  if (mode == M_TEST) {
+  if (t) {
     uint8_t pc = (uint32_t)basePts * 100 / maxPts;        // (the questions get very close by the end: graded on that curve)
-    strcpy_P(tb, PSTR("GRADE: ")); strcat_P(tb, (const char*)pgm_read_word(GS + rankOf(GRADE_AT, 12, pc, false))); textC(64, 30, tb, true);
+    strcpy_P(tb, PSTR("GRADE: ")); strcat_P(tb, (const char*)pgm_read_word(GS + rankOf(GRADE_AT, 12, pc, false))); textC(64, y, tb, true);
     r = rankOf(RANK_TEST, 11, pc, false);
-    strcpy(tb, num(nRight)); strcat_P(tb, PSTR(" OF 15 RIGHT")); textC(64, 50, tb, false);
   }
   else if (mode == M_CUT) {
     uint16_t a = sumOff / CUTS; r = rankOf(RANK_CUT, 11, a, true);   // (average, in tenths of a %)
     strcpy_P(tb, PSTR("AVERAGE OFF ")); ultoa(a / 10, tb + 12, 10); strcat_P(tb, PSTR(".")); ultoa(a % 10, tb + strlen(tb), 10); strcat_P(tb, PSTR("%"));
-    textC(64, 30, tb, true);
+    textC(64, y, tb, true);
   }
   else {
     uint16_t v = score > 999 ? 999 : score;
-    if (mode == M_TWINS) { r = rankOf(RANK_TWINS, 11, v, false); textC(64, 30, P(PSTR("PAIRS FOUND")), true); }
-    else { r = rankOf(RANK_BIG, 11, v, false); textC(64, 30, P(PSTR("IN A ROW")), true); }
+    if (mode == M_TWINS) { r = rankOf(RANK_TWINS, 11, v, false); textC(64, y, P(PSTR("PAIRS FOUND")), true); }
+    else { r = rankOf(RANK_BIG, 11, v, false); textC(64, y, P(PSTR("IN A ROW")), true); }
   }
-  textC(64, 40, P((const char*)pgm_read_word(RS + r)), true);
-  strcpy_P(tb, newBest ? PSTR("NEW BEST!") : PSTR("BEST ")); if (!newBest) ultoa(best[mode], tb + 5, 10); text(2, 57, tb, false);
-  text(126 - textW(P(PSTR("A MENU  B AGAIN")), false), 57, tb, false);
+  y += 7 + gap;
+  P((const char*)pgm_read_word(RS + r)); uint8_t w = textW(tb, true) + 8;   // the rank: black letters on a white label
+  ab.fillRoundRect(64 - w / 2, y, w, 9, 2, WHITE); text(64 - w / 2 + 4, y + 1, tb, true, 1, BLACK); y += 9 + gap;
+  if (t) { strcpy(tb, num(nRight)); strcat_P(tb, PSTR(" OF 15 RIGHT")); textC(64, y, tb, false); }
+  strcpy_P(tb, newBest ? PSTR("NEW BEST!") : PSTR("BEST ")); if (!newBest) ultoa(best[mode], tb + 5, 10); text(2, 56, tb, false);
+  uint8_t x = 126 - (9 + textW(P(PSTR("MENU")), false) + 4 + 9 + textW(P(PSTR("AGAIN")), false));   // A (round) MENU, B (round) AGAIN
+  button(x, 55, 'A'); x += 9; text(x, 56, P(PSTR("MENU")), false); x += textW(tb, false) + 4;
+  button(x, 55, 'B'); x += 9; text(x, 56, P(PSTR("AGAIN")), false);
   if (revealT > 30 && ab.justPressed(B_BUTTON)) { tones(S_TUNE); startGame(); }   // (the same mode again)
   if (revealT > 30 && ab.justPressed(A_BUTTON)) { tones(S_MENU); state = MENU; }
 }
