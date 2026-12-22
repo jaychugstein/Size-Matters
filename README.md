@@ -14,9 +14,12 @@ By **Jay Chugstein** (jaychugstein) · MIT License · Made for the **Arduboy FX 
 ## Get it
 
 - **In your browser:** [play it now](https://jaychugstein.github.io/Size-Matters/) (works on phones too)
-- **On your Arduboy FX or FX-C:** get the `.arduboy` file from [Releases](https://github.com/jaychugstein/Size-Matters/releases/latest)
+- **On your Arduboy, the easy way:** [open this page and click once](https://jaychugstein.github.io/Arduboy-Collection/). It puts all 15 of my games on an FX or FX-C, this one included, and replaces what's on there now
+- **Just this game, on an Arduboy FX-C** (USB-C socket): [download SizeMatters-FX-C.arduboy](https://github.com/jaychugstein/Size-Matters/raw/main/release/SizeMatters-FX-C.arduboy)
+- **Just this game, on an Arduboy FX** (micro USB socket): get SizeMatters.arduboy from [Releases](https://github.com/jaychugstein/Size-Matters/releases/latest)
+- To put a download on, open the [Arduboy Web Flasher](https://bateske.github.io/ArduboyWebFlasher/) in Chrome or Edge and pick the file
 - **On your POOM:** [install it from this page](https://jaychugstein.github.io/POOM-Apps/#arduboy)
-- **All 15 of my games at once:** [The Jay Chugstein Collection](https://github.com/jaychugstein/Arduboy-Collection)
+- **All 15 of my games together:** [The Jay Chugstein Collection](https://github.com/jaychugstein/Arduboy-Collection)
 
 ![](images/screenshot1.png) ![](images/screenshot2.png)
 ![](images/screenshot3.png) ![](images/screenshot4.png)
@@ -50,8 +53,8 @@ B (the outer button) is the main button.
 
 ## Install
 
-Load `release/SizeMatters.arduboy` with any FX-aware uploader or cart builder (for example the Arduboy Cart Builder,
-the Arduboy Web Flasher or the Arduboy-Python-Utilities). Or use the separate files: `release/SizeMatters.hex`,
+Load `release/SizeMatters.arduboy` (FX) or `release/SizeMatters-FX-C.arduboy` (FX-C) with any FX-aware uploader or cart builder (for example the Arduboy Cart Builder,
+the Arduboy Web Flasher or the Arduboy-Python-Utilities). Or use the separate files, which are for the FX: `release/SizeMatters.hex`,
 `release/SizeMatters-fxdata.bin` (the FX data) and `release/SizeMatters-fxsave.bin` (the save area, for your bests).
 
 ## Building from source
